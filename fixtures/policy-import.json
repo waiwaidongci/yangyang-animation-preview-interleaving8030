@@ -1,0 +1,11 @@
+{
+  "key": "main",
+  "policy": {
+    "depth": 4,
+    "click_window": 60,
+    "max_duration": 45,
+    "quality_floor": 40,
+    "minimum_tokens": 1,
+    "balance": 90
+  }
+}

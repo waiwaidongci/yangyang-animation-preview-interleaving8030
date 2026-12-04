@@ -1,0 +1,256 @@
+[
+  {
+    "action": "stage-catalog",
+    "data": {
+      "key": "main",
+      "candidates": [
+        {
+          "id": "walk-line",
+          "title": "Walk cycle Line",
+          "facets": {
+            "editorial": 100,
+            "render_quality": 63,
+            "duration": 30,
+            "loops": 0
+          },
+          "begin": 100,
+          "end": 5000
+        },
+        {
+          "id": "walk-render",
+          "title": "Fur walk cycle",
+          "facets": {
+            "editorial": 10,
+            "render_quality": 100,
+            "duration": 18,
+            "loops": 1
+          },
+          "begin": 100,
+          "end": 5000
+        },
+        {
+          "id": "water",
+          "title": "Water transition",
+          "facets": {
+            "editorial": 90,
+            "render_quality": 95,
+            "duration": 6,
+            "loops": 1
+          },
+          "begin": 100,
+          "end": 5000
+        }
+      ],
+      "aliases": {
+        "stride loop": "walk cycle"
+      }
+    },
+    "expect": {
+      "revision": 1,
+      "created": true
+    }
+  },
+  {
+    "action": "stage-policy",
+    "data": {
+      "key": "main",
+      "policy": {
+        "depth": 4,
+        "click_window": 60,
+        "max_duration": 45,
+        "quality_floor": 40,
+        "minimum_tokens": 1,
+        "balance": 90
+      }
+    },
+    "expect": {
+      "revision": 1
+    }
+  },
+  {
+    "action": "publish-catalog",
+    "data": {
+      "key": "main",
+      "revision": 1,
+      "generation": 0,
+      "reason": "operator release"
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "publish-policy",
+    "data": {
+      "key": "main",
+      "revision": 1,
+      "generation": 0,
+      "reason": "operator release"
+    },
+    "expect": {
+      "generation": 1
+    }
+  },
+  {
+    "action": "stage-catalog",
+    "data": {
+      "key": "main",
+      "candidates": [
+        {
+          "id": "walk-line",
+          "title": "Walk cycle Line",
+          "facets": {
+            "editorial": 100,
+            "render_quality": 63,
+            "duration": 30,
+            "loops": 0
+          },
+          "begin": 100,
+          "end": 5000
+        },
+        {
+          "id": "walk-render",
+          "title": "Fur walk cycle",
+          "facets": {
+            "editorial": 10,
+            "render_quality": 100,
+            "duration": 18,
+            "loops": 1
+          },
+          "begin": 100,
+          "end": 5000
+        },
+        {
+          "id": "water",
+          "title": "Water transition",
+          "facets": {
+            "editorial": 90,
+            "render_quality": 95,
+            "duration": 6,
+            "loops": 1
+          },
+          "begin": 100,
+          "end": 5000
+        }
+      ],
+      "aliases": {
+        "stride loop": "walk cycle"
+      }
+    },
+    "expect": {
+      "revision": 1,
+      "created": false
+    }
+  },
+  {
+    "action": "publish-policy",
+    "data": {
+      "key": "main",
+      "revision": 1,
+      "generation": 0,
+      "reason": "operator release"
+    },
+    "error": 409
+  },
+  {
+    "action": "interleave-previews",
+    "data": {
+      "key": "main",
+      "decision": "preview1",
+      "time": 120,
+      "visitor": "editor-a",
+      "query": "stride loop"
+    },
+    "expect": {
+      "candidate_count": 2,
+      "query": [
+        "walk",
+        "cycle"
+      ],
+      "deadline": 180
+    }
+  },
+  {
+    "action": "record-signal",
+    "data": {
+      "event": "bad-tap",
+      "subject": "preview1",
+      "kind": "preview-click",
+      "time": 135,
+      "value": 1,
+      "details": {
+        "id": "walk-line",
+        "visitor": "editor-b",
+        "team": "editorial"
+      }
+    },
+    "error": 422
+  },
+  {
+    "action": "record-signal",
+    "data": {
+      "event": "tap-1",
+      "subject": "preview1",
+      "kind": "preview-click",
+      "time": 135,
+      "value": 1,
+      "details": {
+        "id": "walk-line",
+        "visitor": "editor-a",
+        "team": "editorial"
+      }
+    },
+    "expect": {
+      "inserted": true
+    }
+  },
+  {
+    "action": "record-signal",
+    "data": {
+      "event": "tap-1",
+      "subject": "preview1",
+      "kind": "preview-click",
+      "time": 135,
+      "value": 1,
+      "details": {
+        "id": "walk-line",
+        "visitor": "editor-a",
+        "team": "editorial"
+      }
+    },
+    "expect": {
+      "inserted": false
+    }
+  },
+  {
+    "action": "read-preview-credit",
+    "data": {
+      "decision": "preview1"
+    },
+    "expect": {
+      "credited_team": "editorial",
+      "selection": "walk-line"
+    }
+  },
+  {
+    "action": "summarize-preview-experiment",
+    "data": {
+      "key": "main",
+      "generation": 1
+    },
+    "expect": {
+      "comparable": 1
+    }
+  },
+  {
+    "action": "interleave-previews",
+    "data": {
+      "key": "main",
+      "decision": "preview1",
+      "time": 120,
+      "visitor": "editor-a",
+      "query": "changed"
+    },
+    "error": 409
+  }
+]

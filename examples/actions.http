@@ -1,0 +1,57 @@
+@base = http://127.0.0.1:19516
+
+GET {{base}}/health
+
+###
+
+GET {{base}}/v1/actions
+
+###
+
+POST {{base}}/v1/actions/stage-catalog
+Content-Type: application/json
+
+{
+  "key": "main",
+  "candidates": [
+    {
+      "id": "walk-line",
+      "title": "Walk cycle Line",
+      "facets": {
+        "editorial": 100,
+        "render_quality": 63,
+        "duration": 30,
+        "loops": 0
+      },
+      "begin": 100,
+      "end": 5000
+    },
+    {
+      "id": "walk-render",
+      "title": "Fur walk cycle",
+      "facets": {
+        "editorial": 10,
+        "render_quality": 100,
+        "duration": 18,
+        "loops": 1
+      },
+      "begin": 100,
+      "end": 5000
+    },
+    {
+      "id": "water",
+      "title": "Water transition",
+      "facets": {
+        "editorial": 90,
+        "render_quality": 95,
+        "duration": 6,
+        "loops": 1
+      },
+      "begin": 100,
+      "end": 5000
+    }
+  ],
+  "aliases": {
+    "stride loop": "walk cycle"
+  }
+}
