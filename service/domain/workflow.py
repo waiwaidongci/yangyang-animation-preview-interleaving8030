@@ -1,11 +1,12 @@
-"""Wire catalog and policy release, event intake and delivery boundaries."""
-from . import catalog, decisions, policy, revisions, signals
+"""Wire catalog and policy release, event intake and paged delivery boundaries."""
+from . import catalog, decisions, paging, policy, revisions, signals
 
 
 def configure(db):
     revisions.configure(db)
     signals.configure(db)
     decisions.configure(db)
+    paging.configure(db)
 
 
 def stage_policy(db, data):
@@ -37,15 +38,11 @@ def advance_signal(db, data):
 
 
 def output(db, data):
-    known = decisions.reuse(db, data)
-    if known is not None:
-        return known
-    key = revisions.identifier(data["key"])
-    when = revisions.number(data["time"])
-    listing = revisions.load(db, "catalog", key)
-    current = revisions.load(db, "policy", key)
-    body = policy.compute(db, listing, current, when, data)
-    return decisions.commit(db, key, when, data, [listing, current], body)
+    return paging.deliver(db, data)
+
+
+def read_page(db, data):
+    return paging.read_page(db, data)
 
 
 def count_outcomes(db, data):
@@ -68,6 +65,7 @@ ACTIONS = {
     "signal-diagnostics": lambda db, data: signals.diagnostics(db, data, policy.OBSERVATIONS),
     "signal-export": lambda db, data: signals.event_page(db, data, policy.OBSERVATIONS),
     policy.ACTION: output,
+    "read-preview-page": read_page,
     "inspect-decision": decisions.inspect,
     "list-decisions": decisions.list_recent,
     "close-decision": lambda db, data: decisions.finish(db, data, policy.DISPOSITIONS),
@@ -78,4 +76,5 @@ ACTIONS.update(policy.EXTRA_ACTIONS)
 
 # Deduplication for the delivery action is handled by its domain identifier and
 # reports stale source generations on retries. Other writes have natural keys.
-REPLAY_ACTIONS = {"record-signal", "stage-catalog", "stage-policy"}
+REPLAY_ACTIONS = {"record-signal", "stage-catalog", "stage-policy",
+                  policy.ACTION, "read-preview-page"}

@@ -1,5 +1,6 @@
 """Named immutable snapshots with an independently movable release pointer."""
 from dataclasses import dataclass
+import json
 import re
 
 from ..codec import decode, encode, payload_hash
@@ -55,6 +56,15 @@ def configure(db):
             reason TEXT NOT NULL,
             PRIMARY KEY(namespace, name, generation),
             FOREIGN KEY(namespace, name, revision) REFERENCES snapshot(namespace, name, revision)
+        )
+    """)
+    db.execute("""
+        CREATE TABLE IF NOT EXISTS release_change(
+            namespace TEXT NOT NULL,
+            name TEXT NOT NULL,
+            generation INTEGER NOT NULL,
+            removed TEXT NOT NULL,
+            PRIMARY KEY(namespace, name, generation)
         )
     """)
 
@@ -117,11 +127,34 @@ def promote(db, namespace, key, revision, generation, reason):
         raise ValueError("Provide a release reason of at most 200 characters")
     if current and load(db, namespace, key).revision == revision:
         return load(db, namespace, key).reference() | {"changed": False}
+    previous = load(db, namespace, key).content if current else {}
+    removed = sorted(set(previous.get("candidates", {})) - set(target.content.get("candidates", {})))
     db.execute(
         "INSERT INTO release VALUES (?,?,?,?,?)",
         (namespace, key, current + 1, target.revision, reason.strip()),
     )
+    db.execute(
+        "INSERT INTO release_change VALUES (?,?,?,?)",
+        (namespace, key, current + 1, encode(removed)),
+    )
     return load(db, namespace, key).reference() | {"changed": True}
+
+
+def removed_after(db, namespace, key, generation, through):
+    """Named entries removed by releases whose generation is after `generation`.
+
+    A candidate removed once stays unavailable to readers who started before
+    that removal, even if a still later release adds it back.
+    """
+    key = identifier(key)
+    found = set()
+    for row in db.execute(
+        """SELECT removed FROM release_change
+           WHERE namespace=? AND name=? AND generation>? AND generation<=?""",
+        (namespace, key, number(generation), number(through)),
+    ):
+        found.update(json.loads(row["removed"]))
+    return found
 
 
 def history(db, namespace, key, limit=20):

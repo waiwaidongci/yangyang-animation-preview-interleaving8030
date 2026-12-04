@@ -1,5 +1,4 @@
 """Team-draft interleaving and guarded attribution of animation preview selections."""
-from hashlib import sha256
 from math import sqrt
 
 from ..errors import ServiceError
@@ -66,21 +65,6 @@ def draft(first, queues, maximum):
         else:
             break
     return slate
-
-
-def compute(db, listing, experiment, when, data):
-    rules = experiment.content
-    visitor = revisions.identifier(data["visitor"])
-    query = catalog.expand(data["query"], listing.content["aliases"])
-    if not query:
-        raise ValueError("An empty animation query cannot enter an interleaving experiment")
-    eligible = catalog.qualified(listing, when, data.get("locale"))
-    votes = alternatives(eligible, query, rules)
-    cohort = sha256(f"{visitor}:{experiment.generation}".encode()).digest()[0] % 2
-    slate = draft(cohort, votes, rules["depth"])
-    return {"ranking": slate, "query": list(query), "candidate_count": len(votes[0]),
-            "deadline": when + rules["click_window"], "visitor": visitor,
-            "eligibility": "sample" if slate else "empty"}
 
 
 def check_signal(db, data):
